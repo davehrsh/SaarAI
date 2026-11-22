@@ -60,6 +60,18 @@
     @media(max-width:900px){.hero{grid-template-columns:1fr;gap:45px;padding:70px 0}.hero-art{height:490px}.features{grid-template-columns:repeat(2,1fr)}.meaning-grid{gap:25px}.privacy{gap:28px}}
     @media(max-width:650px){.wrap{width:min(100% - 36px,1180px)}.topbar{height:70px}.menu-btn{display:block}.nav{display:none;position:absolute;top:70px;left:0;right:0;background:var(--paper);z-index:10;padding:18px 24px 25px;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:20px}.nav.open{display:flex}.nav .nav-cta{text-align:center}.hero{min-height:0;padding:54px 0 65px}h1{font-size:clamp(56px,15vw,82px);margin:20px 0}.hero-copy{font-size:15px}.hero-art{height:410px;border-radius:21px}.plate{width:70%}.score-card{width:165px;right:14px;bottom:15px;padding:13px}.score-number{font-size:38px}.art-label{left:18px;top:19px}.art-index{right:18px;top:19px}.art-foot{left:18px;bottom:20px}.preview-tag{right:18px;top:46px}.ticker-track{justify-content:flex-start;animation:marquee 22s linear infinite}.ticker span{flex:none}@keyframes marquee{to{transform:translateX(-30%)}}section{padding:78px 0}.section-head{display:block;margin-bottom:32px}.section-intro{margin-top:17px}.features{grid-template-columns:1fr}.feature{min-height:0}.steps{grid-template-columns:1fr;gap:27px}.step h3{margin:20px 0 8px}.meaning-grid{grid-template-columns:1fr;gap:16px;padding:60px 0}.sanskrit{text-align:left;font-size:100px}.privacy{grid-template-columns:1fr}.privacy-panel{padding:27px}.closing{padding:62px 0}.closing-inner{display:block}.closing .btn{margin-top:24px}.footer-row{align-items:flex-start;flex-direction:column}.disclaimer{margin-top:15px}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.scan-ring{animation:none}.reveal{opacity:1;transform:none;transition:none}.ticker-track{animation:none}}
+
+    /* PhonePe Appstore download resources */
+    .store-badge{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#f15b2a;border:1.5px solid #f15b2a;border-radius:9px;padding:9px 13px;text-decoration:none;min-height:53px;line-height:1.15;box-shadow:0 8px 24px rgba(8,13,18,.06);transition:transform .2s,box-shadow .2s}
+    .store-badge:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(8,13,18,.12)}
+    .store-symbol{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:#f15b2a;color:white;font-size:17px;font-weight:700;flex:none}
+    .store-copy{display:flex;flex-direction:column;gap:2px;white-space:nowrap}.store-copy small{font-size:10px;font-weight:600}.store-copy strong{font-size:14px;letter-spacing:-.035em}
+    .download-hero{margin-top:19px;display:flex;gap:15px;align-items:center;flex-wrap:wrap}.download-hero-note{font:11px var(--mono);color:#687168}
+    .download-section{background:#e7ebdc}.download-grid{display:grid;grid-template-columns:1fr auto;gap:50px;align-items:center}.download-section h2{max-width:680px}
+    .download-section p{max-width:510px;color:#667066;font-size:15px;line-height:1.75}.download-buttons{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:25px}
+    .download-qr{width:230px;background:#fff;border:1px solid rgba(8,13,18,.1);border-radius:22px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 15px 45px rgba(8,13,18,.06)}
+    .download-qr img{display:block;width:170px;height:170px;max-width:100%;object-fit:contain}.download-qr span{font:10px var(--mono);color:#59645b;letter-spacing:.07em;text-align:center}
+    @media(max-width:650px){.download-grid{grid-template-columns:1fr;gap:28px}.download-qr{width:100%;max-width:240px}.download-section{padding:70px 0}}
   </style>
 </head>
 <body id="top">
@@ -70,7 +82,7 @@
     </a>
     <button class="menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false">☰</button>
     <nav class="nav" id="nav">
-      <a href="#why">Why SaarAI</a><a href="#how">How it works</a><a href="#meaning">The name</a><a href="privacy-policy/">Privacy</a><a class="nav-cta" href="#how">Explore SaarAI ↗</a>
+      <a href="#why">Why SaarAI</a><a href="#how">How it works</a><a href="#meaning">The name</a><a href="privacy-policy/">Privacy</a><a class="nav-cta" href="#download">Download SaarAI ↗</a>
     </nav>
   </header>
 
@@ -81,6 +93,7 @@
         <h1>See your food <em>more clearly.</em></h1>
         <p class="hero-copy">What you eat matters. Now, understanding it can be as simple as taking a photo. SaarAI turns food images into an AI-powered assessment, a health score and clear insights you can actually use.</p>
         <div class="actions"><a class="btn btn-dark" href="#how">Discover how it works <span>↗</span></a><a class="btn btn-quiet" href="privacy-policy/">Our approach to privacy</a></div>
+        <div class="download-hero"><a class="store-badge" href="https://indusapp.store/w8fr1jok" target="_blank" rel="noopener noreferrer" aria-label="Download SaarAI on PhonePe Appstore"><span class="store-symbol" aria-hidden="true">पे</span><span class="store-copy"><small>Download On</small><strong>PhonePe Appstore</strong></span></a><span class="download-hero-note">Available for Android</span></div>
         <div class="hero-note"><span class="dot"></span> ONE PHOTO. A CLEARER PICTURE.</div>
       </div>
       <div class="hero-art" aria-label="Illustrative food intelligence visual">
@@ -135,8 +148,23 @@
       <div class="privacy-panel reveal"><h3>Designed with restraint.</h3><p>We aim to collect and retain only what is needed to deliver the service. Read the full policy for details about image processing, third-party services, retention and your privacy rights.</p><a class="privacy-link" href="privacy-policy/">Read the privacy policy ↗</a></div>
     </section>
 
+    <section class="download-section" id="download" aria-labelledby="download-title">
+      <div class="wrap download-grid">
+        <div class="reveal">
+          <div class="kicker">06 / GET SAARAI</div>
+          <h2 id="download-title">Know before you eat.<br>Get SaarAI.</h2>
+          <p>One photo. A clearer picture of your food. Download SaarAI for Android on PhonePe Appstore and start exploring your food with AI-powered insights.</p>
+          <div class="download-buttons"><a class="store-badge" href="https://indusapp.store/w8fr1jok" target="_blank" rel="noopener noreferrer" aria-label="Download SaarAI on PhonePe Appstore"><span class="store-symbol" aria-hidden="true">पे</span><span class="store-copy"><small>Download On</small><strong>PhonePe Appstore</strong></span></a><a class="btn btn-quiet" href="https://indusapp.store/w8fr1jok" target="_blank" rel="noopener noreferrer">Open app listing ↗</a></div>
+        </div>
+        <a class="download-qr reveal" href="https://indusapp.store/w8fr1jok" target="_blank" rel="noopener noreferrer" aria-label="Open SaarAI download page">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=340x340&amp;margin=10&amp;data=https%3A%2F%2Findusapp.store%2Fw8fr1jok" alt="QR code to download SaarAI from PhonePe Appstore" width="170" height="170" loading="lazy">
+          <span>SCAN TO DOWNLOAD</span>
+        </a>
+      </div>
+    </section>
+
     <section class="closing">
-      <div class="wrap closing-inner"><h2>A little more understanding can change the way you choose.</h2><a class="btn" href="mailto:daveharshpvt@gmail.com">Get in touch <span>↗</span></a></div>
+      <div class="wrap closing-inner"><h2>A little more understanding can change the way you choose.</h2><a class="btn" href="https://indusapp.store/w8fr1jok" target="_blank" rel="noopener noreferrer">Download SaarAI <span>↗</span></a></div>
     </section>
   </main>
 
