@@ -4,14 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080d12">
-  <meta name="description" content="SaarAI turns a food photo into a clearer picture of what's on your plate. Get an AI-powered food assessment, health score and easy-to-understand insights.">
-  <meta property="og:title" content="SaarAI — Know your food. Own your choices.">
-  <meta property="og:description" content="A clearer picture of what you eat. AI-powered food intelligence, one photo at a time.">
+  <meta name="description" content="Snap a photo of a packaged food label. SaarAI gives you an AI-generated food score and highlights ingredients and nutrition details to review.">
+  <link rel="canonical" href="https://davehrsh.github.io/SaarAI/">
+  <meta property="og:title" content="SaarAI: Food Label Scanner for Android">
+  <meta property="og:description" content="Snap a photo of a packaged food label. SaarAI gives you an AI-generated food score and highlights ingredients and nutrition details to review.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://davehrsh.github.io/SaarAI/">
+  <meta property="og:site_name" content="SaarAI">
+  <meta property="og:image" content="https://davehrsh.github.io/SaarAI/assets/social-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="SaarAI: Scan a label. See what’s inside.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SaarAI: Food Label Scanner for Android">
+  <meta name="twitter:description" content="Snap a photo of a packaged food label. SaarAI gives you an AI-generated food score and highlights ingredients and nutrition details to review.">
+  <meta name="twitter:image" content="https://davehrsh.github.io/SaarAI/assets/social-preview.png">
   <link rel="icon" type="image/png" href="assets/saarai-logo.png">
   <link rel="apple-touch-icon" href="assets/saarai-logo.png">
-  <title>SaarAI — Know your food. Own your choices.</title>
+  <title>SaarAI: Food Label Scanner for Android</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
@@ -72,6 +82,11 @@
     .download-qr{width:230px;background:#fff;border:1px solid rgba(8,13,18,.1);border-radius:22px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 15px 45px rgba(8,13,18,.06)}
     .download-qr img{display:block;width:170px;height:170px;max-width:100%;object-fit:contain}.download-qr span{font:10px var(--mono);color:#59645b;letter-spacing:.07em;text-align:center}
     @media(max-width:650px){.download-grid{grid-template-columns:1fr;gap:28px}.download-qr{width:100%;max-width:240px}.download-section{padding:70px 0}}
+    .faq-list{display:grid;gap:12px;max-width:760px;margin:0 0 clamp(36px,7vw,88px)}
+    .faq-list details{padding:16px 20px;border:1px solid currentColor;border-radius:14px}
+    .faq-list summary{cursor:pointer;font-weight:700;line-height:1.4}
+    .faq-list p{max-width:60ch;line-height:1.6;margin:12px 0 0}
+    .faq-list a{color:inherit;text-decoration:underline;text-underline-offset:3px}
   </style>
 </head>
 <body id="top">
@@ -82,18 +97,18 @@
     </a>
     <button class="menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false">☰</button>
     <nav class="nav" id="nav">
-      <a href="#why">Why SaarAI</a><a href="#how">How it works</a><a href="#meaning">The name</a><a href="privacy-policy/">Privacy</a><a class="nav-cta" href="#download">Download SaarAI ↗</a>
+      <a href="#why">Why SaarAI</a><a href="#how">How it works</a><a href="#faq">FAQ</a><a href="privacy-policy/">Privacy</a><a class="nav-cta" href="#download">Download SaarAI ↗</a>
     </nav>
   </header>
 
   <main>
     <section class="wrap hero">
       <div class="hero-copy-wrap">
-        <div class="eyebrow">FOOD INTELLIGENCE · MADE SIMPLE</div>
-        <h1>See your food <em>more clearly.</em></h1>
-        <p class="hero-copy">What you eat matters. Now, understanding it can be as simple as taking a photo. SaarAI turns food images into an AI-powered assessment, a health score and clear insights you can actually use.</p>
-        <div class="actions"><a class="btn btn-dark" href="#how">Discover how it works <span>↗</span></a><a class="btn btn-quiet" href="privacy-policy/">Our approach to privacy</a></div>
+        <div class="eyebrow">AI FOOD LABEL SCANNER · ANDROID</div>
+        <h1>Scan a label. <em>See what’s inside.</em></h1>
+        <p class="hero-copy">Point your camera at a packaged food label or choose a photo from your gallery. SaarAI gives you a score out of 100 and pulls out ingredient and nutrition details to review.</p>
         <div class="download-hero"><a class="store-badge" href="https://indusapp.store/w8fr1jok" target="_blank" rel="noopener noreferrer" aria-label="Download SaarAI on PhonePe Appstore"><span class="store-symbol" aria-hidden="true">पे</span><span class="store-copy"><small>Download On</small><strong>PhonePe Appstore</strong></span></a><span class="download-hero-note">Available for Android</span></div>
+        <div class="actions"><a class="btn btn-quiet" href="#how">See how it works <span aria-hidden="true">↓</span></a></div>
         <div class="hero-note"><span class="dot"></span> ONE PHOTO. A CLEARER PICTURE.</div>
       </div>
       <div class="hero-art" aria-label="Illustrative food intelligence visual">
@@ -124,7 +139,7 @@
       <div class="wrap">
         <div class="section-head reveal"><div><div class="kicker">02 / HOW IT WORKS</div><h2>One photo.<br>Three simple steps.</h2></div><p class="section-intro">A lightweight flow from the food in front of you to information you can use to make your own decisions.</p></div>
         <div class="steps">
-          <article class="step reveal"><div class="step-no">STEP / 01</div><h3>Capture</h3><p>Take a photo of your food or select an existing image from your gallery.</p></article>
+          <article class="step reveal"><div class="step-no">STEP / 01</div><h3>Capture</h3><p>Photograph a packaged food label, or choose a clear label photo from your gallery.</p></article>
           <article class="step reveal"><div class="step-no">STEP / 02</div><h3>Understand</h3><p>SaarAI analyses the image and returns an AI-generated score, rating and supporting insights.</p></article>
           <article class="step reveal"><div class="step-no">STEP / 03</div><h3>Choose</h3><p>Use the information as a starting point to make more informed everyday food choices.</p></article>
         </div>
@@ -160,6 +175,15 @@
           <img src="https://api.qrserver.com/v1/create-qr-code/?size=340x340&amp;margin=10&amp;data=https%3A%2F%2Findusapp.store%2Fw8fr1jok" alt="QR code to download SaarAI from PhonePe Appstore" width="170" height="170" loading="lazy">
           <span>SCAN TO DOWNLOAD</span>
         </a>
+      </div>
+    </section>
+
+    <section class="wrap" id="faq" aria-labelledby="faq-title">
+      <div class="section-head"><div><div class="kicker">QUICK ANSWERS</div><h2 id="faq-title">Before your first scan.</h2></div><p class="section-intro">Start with the ingredients list or nutrition panel on a package.</p></div>
+      <div class="faq-list">
+        <details><summary>What should I photograph?</summary><p>Start with packaged food. Use a well-lit, readable photo of the ingredient list or nutrition panel so SaarAI has text to analyse.</p></details>
+        <details><summary>What does SaarAI show after a scan?</summary><p>SaarAI generates an informational score out of 100 with a plain-language summary. Results can be incomplete or inaccurate, so check ingredient, nutrition and allergen details against the package.</p></details>
+        <details><summary>Where can I get SaarAI?</summary><p>SaarAI is listed for Android on <a href="https://indusapp.store/w8fr1jok" target="_blank" rel="noopener noreferrer">PhonePe Appstore</a>. On a computer, use the <a href="#download">download QR code</a> to open the link on your phone.</p></details>
       </div>
     </section>
 
