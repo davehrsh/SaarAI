@@ -1,3 +1,9 @@
+# SaarAI
+
+**[Visit the SaarAI website](https://davehrsh.github.io/SaarAI/)** · **[Get SaarAI for Android on PhonePe Appstore](https://indusapp.store/w8fr1jok)**
+
+SaarAI helps you review packaged food labels from a photo. The Android app returns an AI-generated score and highlights ingredient and nutrition details. Check the package for ingredient, nutrition and allergen information.
+
 # SaarAI Backend
 
 AI-powered packaged food analysis API built with **FastAPI** and **a third-party AI model**.
