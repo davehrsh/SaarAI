@@ -96,6 +96,19 @@
     .share-status{font-size:13px;color:var(--ink);margin:8px 0 0}
     .share-status:empty{margin:0}
     .share-link{box-sizing:border-box;max-width:100%;width:315px;margin-top:9px;padding:9px 10px;border:1px solid #687169;border-radius:8px;background:var(--paper);color:var(--ink);font:13px var(--sans)}
+    .example-scan{scroll-margin-top:24px}
+    .example-scan:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+    .example-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:970px}
+    .example-card{min-width:0;padding:clamp(18px,4vw,34px);border:1px solid var(--line);border-radius:18px;background:#fbfaf4}
+    .example-result{background:#eaf0da}
+    .example-card h3{font-family:var(--serif);font-size:clamp(25px,4vw,37px);line-height:1.15;margin:8px 0 16px}
+    .example-card dl{margin:0;font:15px/1.55 var(--sans)}
+    .example-card dt{font-weight:700;margin:12px 0 2px}
+    .example-card dd{margin:0;color:#364235}
+    .example-card .example-score{font:700 clamp(34px,6vw,52px)/1 var(--sans);margin:0;color:#2a4d33}
+    .example-score span{font:500 15px var(--mono)}
+    .example-note{max-width:75ch;font:14px/1.55 var(--sans);margin:18px 0 0;color:#364235}
+    @media(max-width:650px){.example-grid{grid-template-columns:minmax(0,1fr)}}
   </style>
 </head>
 <body id="top">
@@ -117,7 +130,7 @@
         <h1>Scan a label. <em>See what’s inside.</em></h1>
         <p class="hero-copy">Point your camera at a packaged food label or choose a photo from your gallery. SaarAI gives you a score out of 100 and pulls out ingredient and nutrition details to review.</p>
         <div class="download-hero"><a class="store-badge" href="https://indusapp.store/w8fr1jok" target="_blank" rel="noopener noreferrer" aria-label="Download SaarAI on PhonePe Appstore"><span class="store-symbol" aria-hidden="true">पे</span><span class="store-copy"><small>Download On</small><strong>PhonePe Appstore</strong></span></a><span class="download-hero-note">Available for Android</span></div>
-        <div class="actions"><a class="btn btn-quiet" href="#how">See how it works <span aria-hidden="true">↓</span></a></div>
+        <div class="actions"><a class="btn btn-quiet" href="#example-scan">See an example scan <span aria-hidden="true">↓</span></a><a class="btn btn-quiet" href="#how">See how it works <span aria-hidden="true">↓</span></a></div>
         <div class="hero-note"><span class="dot"></span> ONE PHOTO. A CLEARER PICTURE.</div>
       </div>
       <div class="hero-art" aria-label="Illustrative food intelligence visual">
@@ -131,6 +144,33 @@
     <div class="ticker" aria-label="Capture, understand, choose">
       <div class="wrap ticker-track"><span>CAPTURE <b>✳</b></span><span>UNDERSTAND <b>✳</b></span><span>CHOOSE <b>✳</b></span><span>CAPTURE <b>✳</b></span><span>UNDERSTAND <b>✳</b></span><span>CHOOSE <b>✳</b></span></div>
     </div>
+
+    <section class="wrap example-scan" id="example-scan" aria-labelledby="example-scan-title" tabindex="-1">
+      <div class="section-head">
+        <div><div class="kicker">ILLUSTRATIVE EXAMPLE</div><h2 id="example-scan-title">From a food label to a result.</h2></div>
+        <p class="section-intro">A fictional example of the information SaarAI shows after a scan. This isn’t a real product, an actual scan, or an app screenshot.</p>
+      </div>
+      <div class="example-grid">
+        <article class="example-card example-label">
+          <div class="kicker">01 / ON THE PACKAGE</div>
+          <h3>Plain oat crackers</h3>
+          <dl>
+            <dt>Ingredients</dt><dd>Whole grain oats, wheat flour, sunflower oil, salt</dd>
+            <dt>Allergen statement</dt><dd>Contains wheat</dd>
+          </dl>
+        </article>
+        <article class="example-card example-result">
+          <div class="kicker">02 / SAMPLE RESULT</div>
+          <h3>Food label summary</h3>
+          <p class="example-score">82<span> / 100</span></p>
+          <dl>
+            <dt>Score factors</dt><dd>Whole grain oats appear first in the example ingredient list; salt is also listed.</dd>
+            <dt>Allergens shown</dt><dd>Wheat</dd>
+          </dl>
+        </article>
+      </div>
+      <p class="example-note"><strong>Check the package:</strong> The score is illustrative, not a recommendation. Always verify ingredients, nutrition and allergens on the original label.</p>
+    </section>
 
     <section class="wrap" id="why">
       <div class="section-head reveal"><div><div class="kicker">01 / WHY SAARAI</div><h2>Less guesswork.<br>More food awareness.</h2></div><p class="section-intro">No complicated research or confusing labels. Just a simple way to turn a food photo into information that is easier to understand.</p></div>
