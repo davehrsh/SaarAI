@@ -123,8 +123,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _pickFromCamera() async {
-    if (_images.length >= 3 || !await _ensureCameraPermission() || !mounted)
+    if (_images.length >= 3 || !await _ensureCameraPermission() || !mounted) {
       return;
+    }
 
     try {
       final image = await _imagePicker.pickImage(

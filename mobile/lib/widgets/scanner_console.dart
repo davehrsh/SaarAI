@@ -340,7 +340,6 @@ class _LiveScore extends StatelessWidget {
                 backgroundColor: const Color(0xff193344),
                 minHeight: 6 * scale,
                 semanticsLabel: 'Health score',
-                semanticsValue: '$score out of 100',
               ),
             ),
           ],
