@@ -87,6 +87,15 @@
     .faq-list summary{cursor:pointer;font-weight:700;line-height:1.4}
     .faq-list p{max-width:60ch;line-height:1.6;margin:12px 0 0}
     .faq-list a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+    .share-panel{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+    .share-panel h3{margin:0 0 10px;font:600 17px var(--sans)}
+    .share-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .share-actions [hidden]{display:none}
+    .share-actions .btn{min-height:44px;padding:10px 15px;background:transparent;font-family:var(--sans);cursor:pointer}
+    .share-panel :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+    .share-status{font-size:13px;color:var(--ink);margin:8px 0 0}
+    .share-status:empty{margin:0}
+    .share-link{box-sizing:border-box;max-width:100%;width:315px;margin-top:9px;padding:9px 10px;border:1px solid #687169;border-radius:8px;background:var(--paper);color:var(--ink);font:13px var(--sans)}
   </style>
 </head>
 <body id="top">
@@ -170,6 +179,15 @@
           <h2 id="download-title">Know before you eat.<br>Get SaarAI.</h2>
           <p>One photo. A clearer picture of your food. Download SaarAI for Android on PhonePe Appstore and start exploring your food with AI-powered insights.</p>
           <div class="download-buttons"><a class="store-badge" href="https://indusapp.store/w8fr1jok" target="_blank" rel="noopener noreferrer" aria-label="Download SaarAI on PhonePe Appstore"><span class="store-symbol" aria-hidden="true">पे</span><span class="store-copy"><small>Download On</small><strong>PhonePe Appstore</strong></span></a><a class="btn btn-quiet" href="https://indusapp.store/w8fr1jok" target="_blank" rel="noopener noreferrer">Open app listing ↗</a></div>
+          <div class="share-panel" aria-labelledby="share-title">
+            <h3 id="share-title">Know someone who reads food labels?</h3>
+            <div class="share-actions">
+              <a class="btn btn-quiet" href="https://wa.me/?text=I%20found%20SaarAI%2C%20an%20Android%20app%20that%20helps%20make%20sense%20of%20packaged%20food%20labels.%20Take%20a%20look%3A%20https%3A%2F%2Fdavehrsh.github.io%2FSaarAI%2F" target="_blank" rel="noopener noreferrer">Share on WhatsApp <span aria-hidden="true">↗</span></a>
+              <button class="btn btn-quiet" type="button" id="copyShareLink" hidden>Copy link</button>
+            </div>
+            <div class="share-status" id="shareStatus" role="status" aria-atomic="true"></div>
+            <input class="share-link" id="shareLink" aria-label="SaarAI website link" value="https://davehrsh.github.io/SaarAI/" readonly hidden>
+          </div>
         </div>
         <a class="download-qr reveal" href="https://indusapp.store/w8fr1jok" target="_blank" rel="noopener noreferrer" aria-label="Open SaarAI download page">
           <img src="https://api.qrserver.com/v1/create-qr-code/?size=340x340&amp;margin=10&amp;data=https%3A%2F%2Findusapp.store%2Fw8fr1jok" alt="QR code to download SaarAI from PhonePe Appstore" width="170" height="170" loading="lazy">
@@ -203,6 +221,23 @@
     const nav=document.getElementById('nav');
     menuBtn.addEventListener('click',()=>{const open=nav.classList.toggle('open');menuBtn.setAttribute('aria-expanded',String(open));menuBtn.setAttribute('aria-label',open?'Close navigation':'Open navigation');menuBtn.textContent=open?'×':'☰';});
     nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{nav.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');menuBtn.textContent='☰';}));
+    const copyShareLink=document.getElementById('copyShareLink');
+    const shareLink=document.getElementById('shareLink');
+    const shareStatus=document.getElementById('shareStatus');
+    copyShareLink.hidden=false;
+    copyShareLink.addEventListener('click',async()=>{
+      shareStatus.textContent='';
+      try{
+        await navigator.clipboard.writeText(shareLink.value);
+        shareLink.hidden=true;
+        shareStatus.textContent='Link copied.';
+      }catch{
+        shareLink.hidden=false;
+        shareLink.focus();
+        shareLink.select();
+        shareStatus.textContent='Copy the selected link to share SaarAI.';
+      }
+    });
     if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target);}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));}else{document.querySelectorAll('.reveal').forEach(el=>el.classList.add('visible'));}
   </script>
 </body>
