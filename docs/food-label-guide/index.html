@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Read Food Labels in India: Per 100 g vs. Per Pack | SaarAI</title>
+<meta name="description" content="Read an Indian packaged food label in five steps. Try a free calculator for per-100 g, per-serving and whole-packet values. No sign-up or upload.">
+<link rel="canonical" href="https://davehrsh.github.io/SaarAI/food-label-guide/">
+<link rel="icon" href="../assets/saarai-logo.png">
+<meta property="og:title" content="How to read food labels in India">
+<meta property="og:description" content="Per serving or per packet? Try the free food-label calculator.">
+<meta property="og:image" content="https://davehrsh.github.io/SaarAI/assets/social-preview.png">
+<meta property="og:url" content="https://davehrsh.github.io/SaarAI/food-label-guide/">
+<style>
+:root{color-scheme:light;--paper:#f3f2e9;--ink:#080d12;--lime:#d8ff76;--line:#babfb1}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.65 system-ui,sans-serif}a{color:inherit;text-underline-offset:.2em}header,main,footer{width:min(740px,calc(100% - 36px));margin:auto}header{padding:18px 0;border-bottom:1px solid var(--line)}header a{display:inline-flex;align-items:center;gap:8px;font-weight:700}header img{width:28px;height:28px;object-fit:contain}main{padding:28px 0 42px}h1,h2{font-family:Georgia,serif;line-height:1.12}h1{font-size:clamp(2.25rem,7vw,4rem);margin:.5rem 0 1rem}h2{font-size:1.75rem}p,li{max-width:64ch}li{margin:.65rem 0}.panel{background:#111a1b;color:var(--paper);border-radius:18px;padding:clamp(18px,4vw,32px);margin:1.7rem 0}.panel h2{margin-top:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}label{display:block;font-weight:600}input,select,button{font:inherit;border-radius:8px}input,select{display:block;width:100%;margin-top:.25rem;padding:.55rem;background:#fff;color:#080d12;border:1px solid #79827f}button,.cta{background:var(--lime);border:1px solid #465330;color:var(--ink);padding:.55rem .9rem;font-weight:700;border-radius:9px}button{margin-top:1rem;cursor:pointer}output{display:block;margin-top:1rem;font-size:1.1rem;color:var(--lime);overflow-wrap:anywhere}small{display:block;margin-top:.75rem}footer{border-top:1px solid var(--line);padding:16px 0 30px}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d28700;outline-offset:3px}.cta{display:inline-block}@media(max-width:480px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><a href="../"><img src="../assets/saarai-logo.png" alt="">SaarAI home</a></header>
+<main>
+<p>SHOPPING GUIDE</p>
+<h1>How to read food labels in India</h1>
+<p>A 60 g packet can contain two 30 g servings. If the label says 4 g of added sugar per serving, that’s 8 g for the whole packet. The number on the label isn’t always the number for what you eat.</p>
+<section class="panel" aria-labelledby="calc-heading">
+<h2 id="calc-heading">Per serving or per packet?</h2>
+<p>Enter the amount shown for any one item on the nutrition panel. Use the same units as the label for that item.</p>
+<form id="label-calc">
+<div class="grid">
+<label>Amount on the label<input id="amount" type="number" min="0" step="any" value="4" required></label>
+<label>Unit shown<select id="units"><option value="g">g</option><option value="mg">mg</option><option value="kcal">kcal</option><option value="kJ">kJ</option></select></label>
+<label>Label amount is for<input id="basis" type="number" min="0.000001" step="any" value="30" required></label>
+<label>How much you’ll eat or drink<input id="portion" type="number" min="0.000001" step="any" value="60" required></label>
+<label>Portion units<select id="portion-units"><option value="g">Grams (g)</option><option value="mL">Millilitres (mL)</option></select></label>
+</div>
+<small>Use grams for both portion fields, or millilitres for both. If the label says “per 100 g,” enter 100 under “Label amount is for.” For the whole pack, use its net weight or volume.</small>
+<button type="submit">Calculate</button>
+<output id="result" for="amount units basis portion portion-units" role="status">8 g in 60 g.</output>
+<small>Formula: amount on label × portion amount ÷ label basis. This calculator runs in your browser and does not upload or save your entries.</small>
+<noscript><p>JavaScript is off. You can still use the formula above.</p></noscript>
+</form>
+</section>
+<h2>Five things to check on the back of a packet</h2>
+<ol>
+<li><strong>Serving size:</strong> Check whether the values refer to a serving, 100 g, 100 mL or the whole pack.</li>
+<li><strong>Ingredients:</strong> Read the ingredient list alongside the claims on the front. If you have an allergy, check the package’s ingredient and allergen statements directly. Don’t rely on a scan or score.</li>
+<li><strong>Nutrition:</strong> When comparing two similar snacks, put both numbers on the same basis first: per 100 g with per 100 g, not per serving with per pack.</li>
+<li><strong>Date and storage:</strong> Find the date marking and instructions for storing the food, including what to do after opening.</li>
+<li><strong>Unreadable print:</strong> If the label is blurred or hidden under a fold, read the physical packet again before relying on a number.</li>
+</ol>
+<p>Further reading: <a href="https://eatrightindia.gov.in/EatRightIndia/how-to-read-label.jsp">FSSAI’s Eat Right India label guide</a> and <a href="https://www.nin.res.in/dietaryguidelines/pdfjs/locale/DGI07052024.pdf#page=124">ICMR–National Institute of Nutrition’s dietary guidelines</a>.</p>
+<h2>Want a plain-English explanation of your label?</h2>
+<p>SaarAI analyses a photo of a packaged-food label on Android. Its AI-generated results can be incomplete or wrong, so verify them against the packet.</p>
+<p><a class="cta" href="../#example-scan">See a sample SaarAI scan</a> &nbsp; <a href="https://indusapp.store/w8fr1jok">Get SaarAI on Android</a></p>
+</main>
+<footer><a href="../privacy-policy/">SaarAI privacy policy</a> · For information only, not dietary or medical advice.</footer>
+<script>
+const get=(id)=>document.getElementById(id);
+const format=new Intl.NumberFormat('en-IN',{maximumSignificantDigits:5});
+get('label-calc').addEventListener('submit',(event)=>{
+  event.preventDefault();
+  const amount=get('amount').valueAsNumber;
+  const basis=get('basis').valueAsNumber;
+  const portion=get('portion').valueAsNumber;
+  const result=amount*(portion/basis);
+  get('result').textContent=Number.isFinite(result)&&amount>=0&&basis>0&&portion>0
+    ? format.format(result)+' '+get('units').value+' in '+format.format(portion)+' '+get('portion-units').value+'.'
+    : 'Enter a valid amount and positive portions.';
+});
+</script>
+</body>
+</html>
