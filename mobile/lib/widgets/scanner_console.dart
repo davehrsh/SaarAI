@@ -1,402 +1,282 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_typography.dart';
-import '../models/analysis_response.dart';
 
-/// Preserves the approved artwork; all controls and result values are live.
+/// One responsive arcade shell. Only its live content changes between states.
 class ScannerConsole extends StatelessWidget {
   const ScannerConsole({
     super.key,
-    this.result,
-    required this.onPrimary,
-    required this.pickerOpen,
-    required this.onDismissPicker,
-    required this.onCamera,
-    required this.onGallery,
+    required this.display,
+    this.action,
   });
 
-  final AnalysisResponse? result;
-  final VoidCallback onPrimary;
-  final bool pickerOpen;
-  final VoidCallback onDismissPicker;
-  final VoidCallback onCamera;
-  final VoidCallback onGallery;
+  final Widget display;
+  final Widget? action;
+  static const ink = Color(0xff041c28);
+  static const lime = Color(0xffd2ff0a);
+  static const cyan = Color(0xff62d5e9);
+  static const cream = Color(0xfff9ded0);
+  static const pink = Color(0xffdfb4b5);
+  static const purple = Color(0xff5c456b);
 
-  static const _lime = Color(0xffd2ff0a);
-  static const _ink = Color(0xff041c28);
+  static TextStyle arcade(double size, Color color) =>
+      AppTypography.arcade(fontSize: size, color: color).copyWith(height: 1.4);
 
   @override
   Widget build(BuildContext context) {
-    final data = result;
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 392),
-        child: AspectRatio(
-          aspectRatio: 300 / 492,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final scale = constraints.maxWidth / 300;
-              return ClipRRect(
-                borderRadius: BorderRadius.circular(12 * scale),
-                child: Stack(
-                  fit: StackFit.expand,
+    return LayoutBuilder(builder: (context, bounds) {
+      final unit = (bounds.maxWidth / 390).clamp(.7, 1.4).toDouble();
+      return CustomPaint(
+        painter: _ShellPainter(unit),
+        child: Padding(
+          padding: EdgeInsets.all(12 * unit),
+          child: Column(
+            children: [
+              SizedBox(
+                height: 56 * unit,
+                child: Row(
                   children: [
-                    Positioned(
-                      left: -(data == null ? 20 : 655) * scale,
-                      top: -77 * scale,
-                      width: 979 * scale,
-                      height: 600 * scale,
-                      child: Image.asset(
-                        'assets/console/approved_console.png',
-                        fit: BoxFit.fill,
-                        filterQuality: FilterQuality.none,
-                        excludeFromSemantics: true,
-                      ),
-                    ),
-                    if (data != null)
-                      // Conceal all example values, including while text wraps.
-                      Positioned(
-                        left: 49 * scale,
-                        top: 143 * scale,
-                        width: 201 * scale,
-                        height: 212 * scale,
-                        child: ColoredBox(
-                          color: _ink,
-                          child: _LiveScore(data: data, scale: scale),
-                        ),
-                      ),
-                    if (!pickerOpen)
-                      Positioned(
-                        left: 35 * scale,
-                        right: 28 * scale,
-                        top: 401 * scale,
-                        height: 56 * scale,
-                        child: Semantics(
-                          button: true,
-                          label: data == null ? 'Add images' : 'Scan another',
-                          child: Material(
-                            type: MaterialType.transparency,
-                            child: InkWell(
-                              onTap: onPrimary,
-                              borderRadius: BorderRadius.circular(16 * scale),
+                    Expanded(child: _Vent(unit: unit)),
+                    SizedBox(width: 5 * unit),
+                    Flexible(
+                      flex: 3,
+                      child: PixelPanel(
+                        fill: ink,
+                        border: cream,
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(vertical: 10 * unit, horizontal: 8),
+                          child: Center(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text('SAARAI', style: arcade(23 * unit, lime)),
                             ),
                           ),
                         ),
                       ),
-                    if (pickerOpen) ...[
-                      Positioned.fill(
-                        child: BackdropFilter(
-                          filter: ui.ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
-                          child: ModalBarrier(
-                            color: const Color(0x61040811),
-                            dismissible: true,
-                            onDismiss: onDismissPicker,
-                            semanticsLabel: 'Close photo picker',
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 36 * scale,
-                        right: 36 * scale,
-                        bottom: 24 * scale,
-                        child: _PhotoPicker(
-                          onClose: onDismissPicker,
-                          onCamera: onCamera,
-                          onGallery: onGallery,
-                        ),
-                      ),
-                    ],
+                    ),
+                    SizedBox(width: 5 * unit),
+                    Expanded(child: _Vent(unit: unit)),
                   ],
                 ),
-              );
-            },
-          ),
-        ),
-      ),
-    );
-  }
-
-  static TextStyle arcade(double size, Color color) =>
-      AppTypography.arcade(fontSize: size, color: color).copyWith(height: 1.35);
-}
-
-class _PhotoPicker extends StatelessWidget {
-  const _PhotoPicker({
-    required this.onClose,
-    required this.onCamera,
-    required this.onGallery,
-  });
-
-  final VoidCallback onClose;
-  final VoidCallback onCamera;
-  final VoidCallback onGallery;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      label: 'Select input',
-      container: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xf2273142), Color(0xf20b1321)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          border: Border.all(color: const Color(0xffb0a4b6)),
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0xb3000000),
-              blurRadius: 22,
-              offset: Offset(0, 9),
-            ),
-          ],
-        ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(9, 6, 9, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                children: [
-                  const SizedBox(width: 36),
-                  Expanded(
-                    child: Text(
-                      'SELECT INPUT',
-                      style: ScannerConsole.arcade(11, ScannerConsole._lime),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                  IconButton(
-                    constraints: const BoxConstraints.tightFor(
-                      width: 36,
-                      height: 40,
-                    ),
-                    padding: EdgeInsets.zero,
-                    icon: const Icon(Icons.close, size: 17),
-                    onPressed: onClose,
-                    tooltip: 'Close photo picker',
-                  ),
-                ],
               ),
-              const Text(
-                'Capture or upload',
-                style: TextStyle(
-                  fontFamily: 'monospace',
-                  color: Color(0xfff1e9f3),
-                  fontSize: 11,
+              SizedBox(height: 4 * unit),
+              Expanded(
+                child: PixelPanel(
+                  fill: const Color(0xff050b17),
+                  border: purple,
+                  stroke: 5 * unit,
+                  child: Padding(
+                    padding: EdgeInsets.all(9 * unit),
+                    child: PixelPanel(
+                      fill: ink,
+                      border: const Color(0xff39798f),
+                      stroke: 2 * unit,
+                      child: Padding(
+                        padding: EdgeInsets.all(3 * unit),
+                        child: display,
+                      ),
+                    ),
+                  ),
                 ),
-                textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: _PickerButton(
-                      icon: Icons.camera_alt_outlined,
-                      text: 'Camera',
-                      onPressed: onCamera,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: _PickerButton(
-                      icon: Icons.photo_library_outlined,
-                      text: 'Gallery',
-                      onPressed: onGallery,
-                    ),
-                  ),
-                ],
-              ),
+              if (action != null) ...[
+                SizedBox(height: 8 * unit),
+                action!,
+              ],
             ],
           ),
         ),
-      ),
-    );
+      );
+    });
   }
 }
 
-class _PickerButton extends StatelessWidget {
-  const _PickerButton({
-    required this.icon,
-    required this.text,
-    required this.onPressed,
-  });
-  final IconData icon;
-  final String text;
-  final VoidCallback onPressed;
-
+class _Vent extends StatelessWidget {
+  const _Vent({required this.unit});
+  final double unit;
   @override
-  Widget build(BuildContext context) {
-    return FilledButton(
-      onPressed: onPressed,
-      style: FilledButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        minimumSize: const Size(0, 48),
-        backgroundColor: ScannerConsole._lime,
-        foregroundColor: const Color(0xff18101c),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-          side: const BorderSide(color: Color(0xff1b102a), width: 2),
-        ),
+  Widget build(BuildContext context) => Center(
+    child: Container(
+      height: 7 * unit,
+      color: const Color(0xff30243e),
+      child: Center(
+        child: Container(width: 20 * unit, height: 5 * unit, color: ScannerConsole.lime),
       ),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 15),
-            const SizedBox(width: 4),
-            Text(
-              text,
-              style: const TextStyle(
-                fontFamily: 'monospace',
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _LiveScore extends StatelessWidget {
-  const _LiveScore({required this.data, required this.scale});
-
-  final AnalysisResponse data;
-  final double scale;
-
-  @override
-  Widget build(BuildContext context) {
-    final score = data.healthScore;
-    final color = switch (score) {
-      null => const Color(0xff9daec0),
-      >= 70 => ScannerConsole._lime,
-      >= 50 => const Color(0xffffd277),
-      _ => const Color(0xffff8a43),
-    };
-    return SingleChildScrollView(
-      primary: false,
-      padding: EdgeInsets.fromLTRB(2 * scale, 1, 2 * scale, 3 * scale),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _box(
-            Row(
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: Text(
-                    data.productName?.trim().isNotEmpty == true
-                        ? data.productName!
-                        : 'Unknown product',
-                    style: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                ),
-                SizedBox(width: 5 * scale),
-                Expanded(
-                  flex: 2,
-                  child: Text(
-                    data.brand?.trim().isNotEmpty == true
-                        ? data.brand!
-                        : 'Unknown brand',
-                    textAlign: TextAlign.end,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(height: 5 * scale),
-          _box(
-            Row(
-              children: [
-                Text(
-                  score == null ? '—' : '$score',
-                  style: ScannerConsole.arcade(17 * scale, color),
-                ),
-                if (score != null)
-                  Text(' /100', style: ScannerConsole.arcade(7 * scale, color)),
-                SizedBox(width: 5 * scale),
-                Expanded(
-                  child: Text(
-                    data.rating.isEmpty ? 'UNRATED' : data.rating.toUpperCase(),
-                    textAlign: TextAlign.end,
-                    style: ScannerConsole.arcade(7 * scale, color),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (score != null) ...[
-            SizedBox(height: 5 * scale),
-            _box(
-              LinearProgressIndicator(
-                value: (score / 100).clamp(0.0, 1.0).toDouble(),
-                color: color,
-                backgroundColor: const Color(0xff193344),
-                minHeight: 6 * scale,
-                semanticsLabel: 'Health score',
-              ),
-            ),
-          ],
-          SizedBox(height: 6 * scale),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _factors(
-                  'POSITIVE\nFACTORS',
-                  data.positiveFactors,
-                  ScannerConsole._lime,
-                ),
-              ),
-              SizedBox(width: 6 * scale),
-              Expanded(
-                child: _factors(
-                  'NEGATIVE\nFACTORS',
-                  data.negativeFactors,
-                  const Color(0xffff7070),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _box(Widget child) => Container(
-    decoration: BoxDecoration(
-      border: Border.all(color: const Color(0xffa1b6cc)),
-      borderRadius: BorderRadius.circular(6 * scale),
-    ),
-    padding: EdgeInsets.all(4 * scale),
-    child: DefaultTextStyle(
-      style: TextStyle(
-        fontSize: 9 * scale,
-        color: const Color(0xfff6efff),
-        height: 1.2,
-      ),
-      child: child,
     ),
   );
+}
 
-  Widget _factors(String title, List<String> values, Color color) => _box(
-    Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(title, style: ScannerConsole.arcade(6.8 * scale, color)),
-        if (values.isEmpty) const Text('None reported'),
-        for (final factor in values)
-          Padding(
-            padding: EdgeInsets.only(top: 4 * scale),
-            child: Text('› $factor'),
+/// Stepped edges are drawn at the actual layout size, never stretched screenshots.
+Path _pixelPath(Rect r, double cut) {
+  final s = cut.clamp(0.0, r.shortestSide / 4).toDouble();
+  final p = s / 3;
+  return Path()
+    ..moveTo(r.left + s, r.top)
+    ..lineTo(r.right - s, r.top)
+    ..lineTo(r.right - s, r.top + p)
+    ..lineTo(r.right - 2 * p, r.top + p)
+    ..lineTo(r.right - 2 * p, r.top + 2 * p)
+    ..lineTo(r.right - p, r.top + 2 * p)
+    ..lineTo(r.right - p, r.top + s)
+    ..lineTo(r.right, r.top + s)
+    ..lineTo(r.right, r.bottom - s)
+    ..lineTo(r.right - p, r.bottom - s)
+    ..lineTo(r.right - p, r.bottom - 2 * p)
+    ..lineTo(r.right - 2 * p, r.bottom - 2 * p)
+    ..lineTo(r.right - 2 * p, r.bottom - p)
+    ..lineTo(r.right - s, r.bottom - p)
+    ..lineTo(r.right - s, r.bottom)
+    ..lineTo(r.left + s, r.bottom)
+    ..lineTo(r.left + s, r.bottom - p)
+    ..lineTo(r.left + 2 * p, r.bottom - p)
+    ..lineTo(r.left + 2 * p, r.bottom - 2 * p)
+    ..lineTo(r.left + p, r.bottom - 2 * p)
+    ..lineTo(r.left + p, r.bottom - s)
+    ..lineTo(r.left, r.bottom - s)
+    ..lineTo(r.left, r.top + s)
+    ..lineTo(r.left + p, r.top + s)
+    ..lineTo(r.left + p, r.top + 2 * p)
+    ..lineTo(r.left + 2 * p, r.top + 2 * p)
+    ..lineTo(r.left + 2 * p, r.top + p)
+    ..lineTo(r.left + s, r.top + p)
+    ..close();
+}
+
+class _ShellPainter extends CustomPainter {
+  const _ShellPainter(this.unit);
+  final double unit;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = Offset.zero & size;
+    void layer(double inset, Color color) {
+      final rect = r.deflate(inset * unit);
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.drawPath(_pixelPath(rect, 19 * unit), Paint()..color = color);
+      }
+    }
+    layer(0, const Color(0xff21182f));
+    layer(2, const Color(0xff856986));
+    layer(5, ScannerConsole.cream);
+    layer(8, ScannerConsole.pink);
+    for (final x in [size.width * .22, size.width * .78]) {
+      final light = Rect.fromCenter(center: Offset(x, 5 * unit), width: 36 * unit, height: 10 * unit);
+      canvas.drawPath(_pixelPath(light, 3 * unit), Paint()..color = const Color(0xff292332));
+      canvas.drawPath(_pixelPath(light.deflate(2 * unit), 2 * unit), Paint()..color = ScannerConsole.lime);
+    }
+    for (final x in [4 * unit, size.width - 4 * unit]) {
+      final light = Rect.fromCenter(center: Offset(x, size.height * .22), width: 8 * unit, height: 48 * unit);
+      canvas.drawPath(_pixelPath(light, 3 * unit), Paint()..color = const Color(0xff292332));
+      canvas.drawPath(_pixelPath(light.deflate(2 * unit), 2 * unit), Paint()..color = ScannerConsole.lime);
+    }
+  }
+  @override
+  bool shouldRepaint(covariant _ShellPainter oldDelegate) => oldDelegate.unit != unit;
+}
+
+class PixelPanel extends StatelessWidget {
+  const PixelPanel({super.key, required this.child, this.fill = ScannerConsole.ink,
+    this.border = ScannerConsole.cyan, this.stroke = 2});
+  final Widget child;
+  final Color fill;
+  final Color border;
+  final double stroke;
+  @override
+  Widget build(BuildContext context) => ClipPath(
+    clipper: const _PixelClipper(),
+    child: CustomPaint(
+      painter: _PanelPainter(fill, border, stroke),
+      child: Padding(padding: EdgeInsets.all(stroke), child: child),
+    ),
+  );
+}
+
+class _PixelClipper extends CustomClipper<Path> {
+  const _PixelClipper();
+  @override
+  Path getClip(Size size) => _pixelPath(Offset.zero & size, 12);
+  @override
+  bool shouldReclip(covariant _PixelClipper oldClipper) => false;
+}
+
+class _PanelPainter extends CustomPainter {
+  const _PanelPainter(this.fill, this.border, this.stroke);
+  final Color fill, border;
+  final double stroke;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    canvas.drawPath(_pixelPath(rect, 12), Paint()..color = border);
+    if (rect.width > stroke * 2 && rect.height > stroke * 2) {
+      canvas.drawPath(_pixelPath(rect.deflate(stroke), 10), Paint()..color = fill);
+    }
+  }
+  @override
+  bool shouldRepaint(covariant _PanelPainter oldDelegate) =>
+      oldDelegate.fill != fill || oldDelegate.border != border || oldDelegate.stroke != stroke;
+}
+
+class ConsoleAction extends StatelessWidget {
+  const ConsoleAction({super.key, required this.label, required this.icon, required this.onPressed});
+  final String label;
+  final IconData icon;
+  final VoidCallback onPressed;
+  @override
+  Widget build(BuildContext context) => PixelPanel(
+    fill: ScannerConsole.lime, border: const Color(0xff21182f), stroke: 4,
+    child: Material(
+      color: ScannerConsole.lime,
+      child: InkWell(
+        onTap: onPressed,
+        child: Semantics(
+          button: true,
+          child: SizedBox(
+            height: 58,
+            width: double.infinity,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(icon, color: ScannerConsole.ink, size: 30),
+                  const SizedBox(width: 12),
+                  Container(width: 2, height: 27, color: ScannerConsole.ink),
+                  const SizedBox(width: 12),
+                  Text(label, style: ScannerConsole.arcade(17, ScannerConsole.ink)),
+                ]),
+              ),
+            ),
           ),
-      ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Render only decorative artwork from the previously approved asset.
+/// All text, frames, images, and controls remain real responsive widgets.
+class ConsoleSprite extends StatelessWidget {
+  const ConsoleSprite({super.key, required this.source, this.fit = BoxFit.contain});
+  final Rect source;
+  final BoxFit fit;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: fit,
+    child: SizedBox(
+      width: source.width,
+      height: source.height,
+      child: ClipRect(
+        child: Stack(children: [
+          Positioned(
+            left: -source.left,
+            top: -source.top,
+            width: 979,
+            height: 600,
+            child: Image.asset('assets/console/approved_console.png',
+              fit: BoxFit.fill, filterQuality: FilterQuality.none, excludeFromSemantics: true),
+          ),
+        ]),
+      ),
     ),
   );
 }
