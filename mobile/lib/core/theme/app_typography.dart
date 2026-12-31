@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 
@@ -19,7 +18,8 @@ class AppTypography {
     double fontSize = 12,
     Color color = AppColors.textPrimary,
   }) {
-    return GoogleFonts.pressStart2p(
+    return TextStyle(
+      fontFamily: 'Press Start 2P',
       fontSize: fontSize,
       color: color,
       height: 1.6,
@@ -29,16 +29,16 @@ class AppTypography {
   }
 
   static TextStyle devanagariArcade({
-  double fontSize = 48,
-  Color color = AppColors.neonGreen,
+    double fontSize = 48,
+    Color color = AppColors.neonGreen,
   }) {
-  return GoogleFonts.notoSansDevanagari(
-    fontSize: fontSize,
-    color: color,
-    fontWeight: FontWeight.w900,
-    height: 1.0,
-    letterSpacing: 1,
-  );
+    return TextStyle(
+      fontSize: fontSize,
+      color: color,
+      fontWeight: FontWeight.w900,
+      height: 1.0,
+      letterSpacing: 1,
+    );
   }
 
   // Large display text.
@@ -46,7 +46,8 @@ class AppTypography {
     double fontSize = 22,
     Color color = AppColors.neonGreen,
   }) {
-    return GoogleFonts.pressStart2p(
+    return TextStyle(
+      fontFamily: 'Press Start 2P',
       fontSize: fontSize,
       color: color,
       height: 1.5,
@@ -55,19 +56,19 @@ class AppTypography {
   }
 
   // Normal readable application text.
-  static TextStyle body = GoogleFonts.roboto(
+  static TextStyle body = const TextStyle(
     fontSize: 15,
     color: AppColors.textPrimary,
     height: 1.55,
   );
 
-  static TextStyle bodySecondary = GoogleFonts.roboto(
+  static TextStyle bodySecondary = const TextStyle(
     fontSize: 13,
     color: AppColors.textSecondary,
     height: 1.5,
   );
 
-  static TextStyle bodyMuted = GoogleFonts.roboto(
+  static TextStyle bodyMuted = const TextStyle(
     fontSize: 12,
     color: AppColors.textMuted,
     height: 1.5,

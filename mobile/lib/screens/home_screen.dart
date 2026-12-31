@@ -9,12 +9,10 @@ import '../core/theme/app_colors.dart';
 import '../core/theme/app_typography.dart';
 import '../models/analysis_response.dart';
 import '../services/api_service.dart';
-import '../widgets/arcade_button.dart';
-import '../widgets/arcade_panel.dart';
+import '../widgets/scanner_console.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
-
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
@@ -22,65 +20,43 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final ImagePicker _imagePicker = ImagePicker();
   final ApiService _apiService = ApiService();
-
   final List<File> _images = [];
-
   AnalysisResponse? _result;
-
   bool _isAnalyzing = false;
+  bool _pickerOpen = false;
+  bool _picking = false;
   String? _errorMessage;
 
-  Future<void> _showImageSourcePicker() async {
-    if (_images.length >= 3) {
-      _showMessage('Maximum of 3 images allowed.');
-      return;
-    }
+  static const lime = ScannerConsole.lime;
+  static const cyan = ScannerConsole.cyan;
+  static const ink = ScannerConsole.ink;
+  static const white = Color(0xfff3f1f7);
+  static const yellow = Color(0xffffd85b);
+  static const red = Color(0xffff7070);
 
-    await showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: AppColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.zero,
-      ),
-      builder: (context) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'SELECT INPUT',
-                  style: AppTypography.arcade(
-                    fontSize: 14,
-                    color: AppColors.neonGreen,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                ArcadeButton(
-                  label: 'CAMERA',
-                  icon: Icons.camera_alt_outlined,
-                  onPressed: () {
-                    Navigator.pop(context);
-                    _pickFromCamera();
-                  },
-                ),
-                const SizedBox(height: 12),
-                ArcadeButton(
-                  label: 'GALLERY',
-                  icon: Icons.photo_library_outlined,
-                  onPressed: () {
-                    Navigator.pop(context);
-                    _pickFromGallery();
-                  },
-                ),
-                const SizedBox(height: 12),
-              ],
-            ),
-          ),
-        );
-      },
-    );
+  TextStyle pixel(double size, [Color color = white]) =>
+      ScannerConsole.arcade(size, color);
+
+  void _openPicker() {
+    if (_images.length >= 3 || _picking || _isAnalyzing) return;
+    setState(() => _pickerOpen = true);
+  }
+
+  Future<void> _choose(bool camera) async {
+    if (_picking || _images.length >= 3) return;
+    setState(() {
+      _pickerOpen = false;
+      _picking = true;
+    });
+    try {
+      if (camera) {
+        await _pickFromCamera();
+      } else {
+        await _pickFromGallery();
+      }
+    } finally {
+      if (mounted) setState(() => _picking = false);
+    }
   }
 
   Future<bool> _ensureCameraPermission() async {
@@ -95,8 +71,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (status.isGranted) return true;
     if (!mounted) return false;
 
-    final permanentlyDenied =
-        status.isPermanentlyDenied || status.isRestricted;
+    final permanentlyDenied = status.isPermanentlyDenied || status.isRestricted;
 
     final shouldContinue = await showDialog<bool>(
       context: context,
@@ -104,10 +79,7 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: AppColors.surface,
         title: Text(
           permanentlyDenied ? 'CAMERA ACCESS BLOCKED' : 'CAMERA PERMISSION',
-          style: AppTypography.arcade(
-            fontSize: 12,
-            color: AppColors.neonGreen,
-          ),
+          style: AppTypography.arcade(fontSize: 12, color: AppColors.neonGreen),
         ),
         content: Text(
           permanentlyDenied
@@ -134,7 +106,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
 
-    if (shouldContinue != true) return false;
+    if (shouldContinue != true || !mounted) return false;
 
     if (permanentlyDenied) {
       await openAppSettings();
@@ -151,7 +123,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _pickFromCamera() async {
-    if (!await _ensureCameraPermission()) return;
+    if (_images.length >= 3 || !await _ensureCameraPermission() || !mounted) {
+      return;
+    }
 
     try {
       final image = await _imagePicker.pickImage(
@@ -159,7 +133,7 @@ class _HomeScreenState extends State<HomeScreen> {
         imageQuality: 90,
       );
 
-      if (image == null) return;
+      if (image == null || !mounted) return;
 
       setState(() {
         _images.add(File(image.path));
@@ -172,20 +146,19 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _pickFromGallery() async {
+    if (_images.length >= 3) return;
     try {
       final selectedImages = await _imagePicker.pickMultiImage(
         imageQuality: 90,
       );
 
-      if (selectedImages.isEmpty) return;
+      if (selectedImages.isEmpty || !mounted) return;
 
       final remainingSlots = 3 - _images.length;
 
       setState(() {
         _images.addAll(
-          selectedImages
-              .take(remainingSlots)
-              .map((image) => File(image.path)),
+          selectedImages.take(remainingSlots).map((image) => File(image.path)),
         );
 
         _result = null;
@@ -218,7 +191,7 @@ class _HomeScreenState extends State<HomeScreen> {
     });
 
     try {
-      final result = await _apiService.analyzeImages(_images);
+      final result = await _apiService.analyzeImages(List<File>.of(_images));
 
       if (!mounted) return;
 
@@ -250,6 +223,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _reset() {
     setState(() {
+      _pickerOpen = false;
       _images.clear();
       _result = null;
       _errorMessage = null;
@@ -262,820 +236,482 @@ class _HomeScreenState extends State<HomeScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-          message,
-          style: AppTypography.bodySecondary,
-        ),
+        content: Text(message, style: AppTypography.bodySecondary),
         backgroundColor: AppColors.surfaceLight,
       ),
     );
   }
 
   Future<void> _openPrivacyPolicy() async {
-    final uri = Uri.parse(
-      'https://davehrsh.github.io/SaarAI/privacy-policy/',
-    );
+    final uri = Uri.parse('https://davehrsh.github.io/SaarAI/privacy-policy/');
 
-    final opened = await launchUrl(
-      uri,
-      mode: LaunchMode.externalApplication,
-    );
+    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
 
     if (!opened && mounted) {
       _showMessage('Unable to open the privacy policy.');
     }
   }
 
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(18, 20, 18, 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _buildHeader(),
-              const SizedBox(height: 24),
-              _buildMainContent(),
-              const SizedBox(height: 22),
-              Text(
-                'AI-generated scores and allergen information may be inaccurate. Always check the original product label, especially for allergies. SaarAI is not a medical device and does not diagnose, treat, cure, or prevent medical conditions. Consult a healthcare professional for medical advice.',
-                textAlign: TextAlign.center,
-                style: AppTypography.bodySecondary.copyWith(
-                  fontSize: 10,
-                  color: AppColors.textMuted,
-                ),
-              ),
-              TextButton.icon(
-                onPressed: _openPrivacyPolicy,
-                icon: const Icon(Icons.privacy_tip_outlined, size: 16),
-                label: Text(
-                  'PRIVACY POLICY',
-                  style: AppTypography.arcade(
-                    fontSize: 10,
-                    color: AppColors.cyan,
+    final result = _result;
+    return PopScope(
+      canPop: !_pickerOpen,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _pickerOpen) setState(() => _pickerOpen = false);
+      },
+      child: Scaffold(
+        backgroundColor: ScannerConsole.pink,
+        body: SafeArea(
+          child: ScannerConsole(
+            display: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (result != null)
+                  _results(result)
+                else if (_isAnalyzing)
+                  _loading()
+                else
+                  _scanner(),
+                if (_pickerOpen) ...[
+                  ModalBarrier(
+                    color: const Color(0x33041c28),
+                    dismissible: true,
+                    onDismiss: () => setState(() => _pickerOpen = false),
                   ),
-                ),
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.cyan,
-                ),
-              ),
-            ],
+                  Align(alignment: Alignment.bottomCenter, child: _picker()),
+                ],
+              ],
+            ),
+            action: _isAnalyzing || _pickerOpen
+                ? null
+                : ConsoleAction(
+                    label: result != null
+                        ? 'SCAN ANOTHER'
+                        : _images.isEmpty ? 'ADD IMAGES' : 'SCAN',
+                    icon: result != null
+                        ? Icons.refresh
+                        : _images.isEmpty ? Icons.camera_alt_outlined : Icons.bolt,
+                    onPressed: result != null
+                        ? _reset
+                        : _images.isEmpty ? _openPicker : () {
+                            if (!_picking) _analyze();
+                          },
+                  ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildHeader() {
-    return Column(
-      children: [
-        RichText(
-  textAlign: TextAlign.center,
-  text: TextSpan(
+  Widget _heading(String title) => Column(
     children: [
-      TextSpan(
-        text: 'सार',
-        style: AppTypography.devanagariArcade(
-          fontSize: 35,
-          color: AppColors.neonGreen,
+      Row(children: [
+        const SizedBox(
+          width: 35, height: 22,
+          child: ConsoleSprite(source: Rect.fromLTWH(0, 159, 27, 13)),
         ),
-      ),
-      TextSpan(
-        text: 'AI',
-        style: AppTypography.arcade(
-          fontSize: 22,
-          color: AppColors.neonGreen,
+        Expanded(
+          child: Text(title, textAlign: TextAlign.center, style: pixel(11)),
         ),
-      ),
+        const SizedBox(
+          width: 35, height: 22,
+          child: ConsoleSprite(source: Rect.fromLTWH(0, 159, 27, 13)),
+        ),
+      ]),
+      const SizedBox(height: 10),
+      Container(height: 4, width: double.infinity, color: lime),
     ],
-  ),
-),
-        const SizedBox(height: 10),
-        Text(
-          'FOOD SCANNER',
-          textAlign: TextAlign.center,
-          style: AppTypography.arcade(
-            fontSize: 11,
-            color: AppColors.textSecondary,
-          ),
-        ),
-        const SizedBox(height: 12),
-        Container(
-          height: 2,
-          color: AppColors.neonGreen,
-        ),
-      ],
-    );
-  }
+  );
 
-  Widget _buildMainContent() {
-    if (_result != null) {
-      return _buildResult();
-    }
+  Widget _terrain() => const SizedBox(
+    height: 36,
+    width: double.infinity,
+    child: ConsoleSprite(source: Rect.fromLTWH(0, 120, 153, 36), fit: BoxFit.fill),
+  );
 
-    if (_isAnalyzing) {
-      return _buildAnalyzing();
-    }
-
-    return _buildScanner();
-  }
-
-  Widget _buildScanner() {
-    return Column(
+  /// Keeps the decorative terrain at the display's foot on tall screens and
+  /// allows content to scroll on short devices or with large accessibility text.
+  Widget _scene(Widget Function(BoxConstraints) content) => LayoutBuilder(
+    builder: (context, bounds) => Column(
       children: [
-        ArcadePanel(
-          child: Column(
-            children: [
-              Text(
-                'READY PLAYER 1',
-                style: AppTypography.arcade(
-                  fontSize: 12,
-                  color: AppColors.yellow,
+        Expanded(
+          child: SingleChildScrollView(
+            key: ValueKey(_isAnalyzing ? 'loading' : 'scanner'),
+            padding: const EdgeInsets.all(12),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: (bounds.maxHeight - 60).clamp(0.0, double.infinity).toDouble()),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 640),
+                  child: content(bounds),
                 ),
               ),
-              const SizedBox(height: 18),
-              Text(
-                'SCAN YOUR FOOD',
-                style: AppTypography.arcade(
-                  fontSize: 16,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                'UPLOAD 1–3 IMAGES OF A FOOD PRODUCT',
-                textAlign: TextAlign.center,
-                style: AppTypography.bodySecondary,
-              ),
-              const SizedBox(height: 28),
-              ArcadeButton(
-                label: 'ADD IMAGES',
-                icon: Icons.add_a_photo_outlined,
-                onPressed: _showImageSourcePicker,
-              ),
-            ],
+            ),
           ),
         ),
-        if (_images.isNotEmpty) ...[
-          const SizedBox(height: 18),
-          _buildImagePreview(),
-          const SizedBox(height: 18),
-          Text(
-            'Selected photos are securely sent to our backend and a third-party AI engine for analysis. Avoid including personal or sensitive information in photos.',
-            textAlign: TextAlign.center,
-            style: AppTypography.bodySecondary.copyWith(fontSize: 11),
-          ),
-          const SizedBox(height: 12),
-          ArcadeButton(
-            label: 'ANALYZE FOOD',
-            icon: Icons.bolt,
-            onPressed: _analyze,
-          ),
-        ],
-        if (_errorMessage != null) ...[
-          const SizedBox(height: 18),
-          _buildError(),
-        ],
+        _terrain(),
       ],
-    );
-  }
+    ),
+  );
 
-  Widget _buildImagePreview() {
-    return ArcadePanel(
-      padding: const EdgeInsets.all(12),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Text(
-                'IMAGES',
-                style: AppTypography.arcade(
-                  fontSize: 10,
-                  color: AppColors.cyan,
-                ),
-              ),
-              const Spacer(),
-              Text(
-                '${_images.length}/3',
-                style: AppTypography.arcade(
-                  fontSize: 10,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ],
+  Widget _scanner() => _scene((bounds) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      _heading('FOOD SCANNER'),
+      const SizedBox(height: 22),
+      Text('READY PLAYER 1', textAlign: TextAlign.center, style: pixel(13, yellow)),
+      const SizedBox(height: 18),
+      Text('SCAN YOUR FOOD', textAlign: TextAlign.center, style: pixel(19)),
+      const SizedBox(height: 12),
+      Text('UPLOAD 1–3 IMAGES OF A FOOD PRODUCT',
+        textAlign: TextAlign.center,
+        style: AppTypography.bodySecondary.copyWith(fontWeight: FontWeight.w600)),
+      const SizedBox(height: 20),
+      if (_images.isEmpty)
+        SizedBox(
+          height: (bounds.maxHeight * .36).clamp(100.0, 300.0).toDouble(),
+          child: const ConsoleSprite(source: Rect.fromLTWH(0, 39, 131, 79)),
+        )
+      else ...[
+        _imageTiles(),
+        const SizedBox(height: 12),
+        Text('${_images.length} / 3 IMAGES',
+          textAlign: TextAlign.center, style: pixel(11)),
+        const SizedBox(height: 16),
+        Text(
+          'Selected photos are sent to our backend and a third-party AI service for analysis. Avoid personal or sensitive information in photos.',
+          textAlign: TextAlign.center,
+          style: AppTypography.bodySecondary.copyWith(fontSize: 12, color: white),
+        ),
+      ],
+      if (_errorMessage != null) ...[
+        const SizedBox(height: 16),
+        PixelPanel(
+          border: red,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(children: [
+              Text('SCAN ERROR', style: pixel(11, red)),
+              const SizedBox(height: 8),
+              Text(_errorMessage!, textAlign: TextAlign.center, style: AppTypography.bodySecondary),
+            ]),
           ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 105,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: _images.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 10),
-              itemBuilder: (context, index) {
-                return Stack(
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.zero,
-                      child: Image.file(
-                        _images[index],
-                        width: 105,
-                        height: 105,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                    Positioned(
-                      top: 4,
-                      right: 4,
-                      child: GestureDetector(
-                        onTap: () => _removeImage(index),
-                        child: Container(
-                          padding: const EdgeInsets.all(4),
-                          color: AppColors.black,
-                          child: const Icon(
-                            Icons.close,
-                            size: 18,
-                            color: AppColors.red,
-                          ),
+        ),
+      ],
+    ],
+  ));
+
+  Widget _imageTiles() {
+    final count = _images.length + (_images.length < 3 ? 1 : 0);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < count; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: i == _images.length
+                  ? Semantics(
+                      button: true,
+                      label: 'Add another image',
+                      child: InkWell(
+                        onTap: _openPicker,
+                        child: CustomPaint(
+                          painter: const _DashedTile(),
+                          child: const Center(child: Icon(Icons.add, size: 42, color: lime)),
                         ),
                       ),
+                    )
+                  : PixelPanel(
+                      border: lime,
+                      child: Stack(fit: StackFit.expand, children: [
+                        Image.file(_images[i], fit: BoxFit.cover),
+                        Align(
+                          alignment: Alignment.topRight,
+                          child: Material(
+                            color: ink,
+                            child: IconButton(
+                              tooltip: 'Remove image ${i + 1}',
+                              onPressed: () => _removeImage(i),
+                              icon: const Icon(Icons.close, color: red),
+                            ),
+                          ),
+                        ),
+                      ]),
                     ),
-                  ],
-                );
-              },
             ),
           ),
         ],
-      ),
+      ],
     );
   }
 
-  Widget _buildAnalyzing() {
-    return ArcadePanel(
-      padding: const EdgeInsets.symmetric(
-        vertical: 48,
-        horizontal: 20,
+  // One entry point. Use the platform photo picker instead of requesting
+  // unrestricted gallery access; camera is the first tile in this menu.
+  Widget _picker() => Padding(
+    padding: const EdgeInsets.all(8),
+    child: PixelPanel(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Row(children: [
+            Expanded(child: Text('ADD IMAGES', style: pixel(11, lime))),
+            IconButton(
+              tooltip: 'Close photo picker',
+              onPressed: () => setState(() => _pickerOpen = false),
+              icon: const Icon(Icons.close),
+            ),
+          ]),
+          Row(children: [
+            Expanded(child: _pickerTile(Icons.camera_alt_outlined, 'CAMERA', () => _choose(true))),
+            const SizedBox(width: 10),
+            Expanded(child: _pickerTile(Icons.photo_library_outlined, 'PHOTOS', () => _choose(false))),
+          ]),
+        ]),
       ),
-      child: Column(
-        children: [
-          Text(
-            'SCANNING...',
-            style: AppTypography.arcade(
-              fontSize: 18,
-              color: AppColors.neonGreen,
-            ),
-          ),
-          const SizedBox(height: 30),
-          const SizedBox(
-            width: 48,
-            height: 48,
-            child: CircularProgressIndicator(
-              strokeWidth: 4,
-              color: AppColors.neonGreen,
-            ),
-          ),
-          const SizedBox(height: 28),
-          Text(
-            'ANALYZING FOOD DATA',
-            textAlign: TextAlign.center,
-            style: AppTypography.arcade(
-              fontSize: 10,
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            'PLEASE WAIT...',
-            style: AppTypography.arcade(
-              fontSize: 9,
-              color: AppColors.textMuted,
-            ),
-          ),
-        ],
+    ),
+  );
+
+  Widget _pickerTile(IconData icon, String label, VoidCallback onTap) => PixelPanel(
+    border: lime,
+    child: Material(
+      color: ink,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 4),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, color: lime, size: 30),
+            const SizedBox(height: 8),
+            Text(label, textAlign: TextAlign.center, style: pixel(10, lime)),
+          ]),
+        ),
       ),
-    );
-  }
+    ),
+  );
 
-  Widget _buildError() {
-    return ArcadePanel(
-      child: Column(
-        children: [
-          Text(
-            'SCAN ERROR',
-            style: AppTypography.arcade(
-              fontSize: 12,
-              color: AppColors.red,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            _errorMessage!,
-            textAlign: TextAlign.center,
-            style: AppTypography.bodySecondary,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildResult() {
-  final result = _result!;
-
-  return Column(
+  Widget _loading() => _scene((bounds) => Column(
+    mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      // ─────────────────────────────────────────────
-      // SCORECARD — SINGLE HUD UNIT
-      // ─────────────────────────────────────────────
-
-      _buildScoreCard(result),
-
-      // ─────────────────────────────────────────────
-      // OTHER RESULT SECTIONS
-      // ─────────────────────────────────────────────
-
-      if (result.positiveFactors.isNotEmpty)
-        _buildListSection(
-          'POSITIVE FACTORS',
-          result.positiveFactors,
-          AppColors.neonGreen,
-        ),
-
-      if (result.negativeFactors.isNotEmpty)
-        _buildListSection(
-          'NEGATIVE FACTORS',
-          result.negativeFactors,
-          AppColors.red,
-        ),
-
-      if (result.scoreFactors.isNotEmpty)
-        _buildListSection(
-          'SCORE FACTORS',
-          result.scoreFactors,
-          AppColors.orange,
-        ),
-
-      if (result.allergens.isNotEmpty)
-        _buildListSection(
-          'ALLERGENS',
-          result.allergens,
-          AppColors.red,
-        ),
-
-      if (result.ingredients.isNotEmpty)
-        _buildIngredientsSection(result.ingredients),
-
-      _buildResultSection(
-        'CONFIDENCE',
-        result.confidence.toUpperCase(),
-        AppColors.cyan,
+      _heading('FOOD SCANNER'),
+      const SizedBox(height: 24),
+      Text('ANALYZING YOUR FOOD...', textAlign: TextAlign.center, style: pixel(20, cyan)),
+      const SizedBox(height: 24),
+      SizedBox(
+        height: (bounds.maxHeight * .42).clamp(100.0, 350.0).toDouble(),
+        child: _ScanAnimation(image: _images.first),
       ),
-
-      if (result.missingInformation.isNotEmpty)
-        _buildListSection(
-          'MISSING INFORMATION',
-          result.missingInformation,
-          AppColors.yellow,
+      const SizedBox(height: 24),
+      PixelPanel(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(children: [
+            const Icon(Icons.hourglass_top, color: yellow, size: 26),
+            const SizedBox(width: 12),
+            Expanded(child: Text('PROCESSING NUTRITIONAL DATA...', style: pixel(10))),
+          ]),
         ),
-
-      const SizedBox(height: 20),
-
-      ArcadeButton(
-        label: 'SCAN ANOTHER',
-        icon: Icons.refresh,
-        onPressed: _reset,
-        outlined: true,
       ),
     ],
-  );
-}
+  ));
 
-  Widget _buildScoreCard(AnalysisResponse result) {
-  final scoreColor = _scoreColor(result.healthScore);
-
-  return Container(
-    width: double.infinity,
-    padding: const EdgeInsets.fromLTRB(
-      14,
-      26,
-      14,
-      18,
-    ),
-    decoration: BoxDecoration(
-      color: AppColors.backgroundDeep,
-      border: Border.all(
-        color: AppColors.borderBright,
-        width: 2,
-      ),
-      boxShadow: const [
-        BoxShadow(
-          color: AppColors.black,
-          offset: Offset(5, 5),
+  Widget _results(AnalysisResponse data) => Scrollbar(
+    child: SingleChildScrollView(
+      key: const ValueKey('results'),
+      padding: const EdgeInsets.all(12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _heading('FOOD SCANNER'),
+        const SizedBox(height: 16),
+        Text('FINAL SCORE', textAlign: TextAlign.center, style: pixel(18, cyan)),
+        const SizedBox(height: 12),
+        _panel(
+          'PRODUCT / BRAND',
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(data.productName ?? 'Unknown product', style: AppTypography.body.copyWith(fontWeight: FontWeight.bold)),
+            Text(data.brand ?? 'Unknown brand', style: AppTypography.bodySecondary),
+          ]),
         ),
-      ],
-    ),
-    child: Column(
-      children: [
-        // ─────────────────────────────────────────
-        // FINAL SCORE
-        // ─────────────────────────────────────────
-
+        _score(data),
+        if (!data.isFoodProduct) _panel('NOT A FOOD PRODUCT',
+          const Text('Try scanning a readable food product label.'), color: yellow),
+        if (data.positiveFactors.isNotEmpty) _list('POSITIVE FACTORS', data.positiveFactors, lime),
+        if (data.negativeFactors.isNotEmpty) _list('NEGATIVE FACTORS', data.negativeFactors, red),
+        if (data.foodCategory?.isNotEmpty == true) _panel('CATEGORY', Text(data.foodCategory!)),
+        if (data.scoreFactors.isNotEmpty) _list('SCORE FACTORS', data.scoreFactors, const Color(0xffffa35c)),
+        if (data.allergens.isNotEmpty) _list('ALLERGENS', data.allergens, red),
+        if (data.ingredients.isNotEmpty) _list('INGREDIENTS', data.ingredients, cyan),
+        _panel('CONFIDENCE', Text(data.confidence.toUpperCase())),
+        if (data.missingInformation.isNotEmpty) _list('MISSING INFORMATION', data.missingInformation, yellow),
+        const SizedBox(height: 12),
         Text(
-          'FINAL SCORE',
+          'AI-generated scores and allergen information may be inaccurate. Always check the original product label, especially for allergies. SaarAI is not a medical device and does not diagnose, treat, cure, or prevent medical conditions. Consult a healthcare professional for medical advice.',
           textAlign: TextAlign.center,
-          style: AppTypography.arcade(
-            fontSize: 22,
-            color: AppColors.cyan,
-          ),
+          style: AppTypography.bodySecondary.copyWith(color: white),
         ),
-
-        const SizedBox(height: 20),
-
-        // ─────────────────────────────────────────
-        // DOTTED DIVIDER
-        // ─────────────────────────────────────────
-
-        _buildScoreDottedDivider(),
-
-        const SizedBox(height: 18),
-
-        // ─────────────────────────────────────────
-        // PRODUCT + BRAND
-        // ─────────────────────────────────────────
-
-        _buildScoreHudPanel(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 18,
-          ),
-          child: Row(
-  children: [
-    Expanded(
-  flex: 8,
-  child: Text(
-    result.productName ?? 'UNKNOWN PRODUCT',
-    maxLines: 1,
-    overflow: TextOverflow.ellipsis,
-    style: AppTypography.arcade(
-      fontSize: 19,
-      color: AppColors.textPrimary,
-    ),
-  ),
-),
-
-    const SizedBox(width: 8),
-
-    Container(
-      width: 2,
-      height: 36,
-      color: AppColors.borderBright,
-    ),
-
-    const SizedBox(width: 8),
-
-    SizedBox(
-  width: 75,
-  child: Text(
-    result.brand ?? 'UNKNOWN BRAND',
-    maxLines: 1,
-    overflow: TextOverflow.ellipsis,
-    style: AppTypography.bodySecondary.copyWith(
-      fontSize: 15,
-      color: AppColors.textSecondary,
-    ),
-  ),
-),
-  ],
-),
+        const SizedBox(height: 6),
+        TextButton(
+          onPressed: _openPrivacyPolicy,
+          child: Text('PRIVACY POLICY', style: pixel(10, cyan)),
         ),
-
-        const SizedBox(height: 14),
-
-        // ─────────────────────────────────────────
-        // SCORE + RATING
-        // ─────────────────────────────────────────
-
-        _buildScoreHudPanel(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 16,
-          ),
-          child: Row(
-  children: [
-    Expanded(
-      flex: 6,
-      child: Center(
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: _buildScoreValue(result),
-        ),
-      ),
+      ]),
     ),
+  );
 
-    Container(
-      width: 2,
-      height: 52,
-      color: AppColors.borderBright,
-    ),
-
-    Expanded(
-      flex: 4,
-      child: Center(
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            result.rating.toUpperCase(),
-            style: AppTypography.arcade(
-              fontSize: 13,
-              color: scoreColor,
-            ),
-          ),
-        ),
-      ),
-    ),
-  ],
-),
-        ),
-
-        const SizedBox(height: 14),
-
-        // ─────────────────────────────────────────
-        // PROGRESS BAR
-        // ─────────────────────────────────────────
-
-        if (result.healthScore != null)
-          _buildScoreHudPanel(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 17,
-            ),
-            child: Container(
-              height: 16,
-              decoration: BoxDecoration(
-                color: AppColors.black,
-                border: Border.all(
-                  color: AppColors.border,
-                  width: 2,
-                ),
-              ),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: FractionallySizedBox(
-                  widthFactor: result.healthScore! / 100,
-                  child: Container(
-                    color: scoreColor,
-                  ),
-                ),
-              ),
-            ),
-          ),
+  Widget _score(AnalysisResponse data) {
+    final score = data.healthScore;
+    final color = score == null ? white : score >= 75 ? lime : score >= 60 ? yellow : score >= 40 ? const Color(0xffffa35c) : red;
+    return _panel('HEALTH SCORE', Column(children: [
+      Row(children: [
+        Expanded(child: Text(score == null ? 'N/A' : '$score /100', style: pixel(18, color))),
+        Expanded(child: Text(data.rating.toUpperCase(), textAlign: TextAlign.end, style: pixel(10, color))),
+      ]),
+      if (score != null) ...[
+        const SizedBox(height: 12),
+        LinearProgressIndicator(value: (score / 100).clamp(0.0, 1.0).toDouble(), color: color, backgroundColor: const Color(0xff193344), minHeight: 9),
       ],
+    ]), color: color);
+  }
+
+  Widget _panel(String title, Widget child, {Color color = cyan}) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: PixelPanel(
+      border: const Color(0xff468293),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(title, style: pixel(10, color)),
+          const SizedBox(height: 9),
+          DefaultTextStyle(style: AppTypography.body, child: child),
+        ]),
+      ),
+    ),
+  );
+
+  Widget _list(String title, List<String> items, Color color) => _panel(
+    title,
+    Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      for (final item in items)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 7),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('›', style: TextStyle(color: color, fontWeight: FontWeight.bold)),
+            const SizedBox(width: 8),
+            Expanded(child: Text(item)),
+          ]),
+        ),
+    ]),
+    color: color,
+  );
+}
+
+class _DashedTile extends CustomPainter {
+  const _DashedTile();
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()..addRRect(RRect.fromRectAndRadius(
+      (Offset.zero & size).deflate(2), const Radius.circular(10)));
+    final paint = Paint()
+      ..color = ScannerConsole.lime
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    for (final metric in path.computeMetrics()) {
+      for (double start = 0; start < metric.length; start += 12) {
+        canvas.drawPath(metric.extractPath(start, (start + 7).clamp(0.0, metric.length).toDouble()), paint);
+      }
+    }
+  }
+  @override
+  bool shouldRepaint(covariant _DashedTile oldDelegate) => false;
+}
+
+class _ScanAnimation extends StatefulWidget {
+  const _ScanAnimation({required this.image});
+  final File image;
+  @override
+  State<_ScanAnimation> createState() => _ScanAnimationState();
+}
+
+class _ScanAnimationState extends State<_ScanAnimation> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 1800))..repeat(reverse: true);
+  }
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+  @override
+  Widget build(BuildContext context) => ClipRect(
+    child: AnimatedBuilder(
+      animation: _controller,
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Image.file(widget.image, fit: BoxFit.contain),
+      ),
+      builder: (context, child) => CustomPaint(
+        foregroundPainter: _ScanEffect(_controller.value),
+        child: SizedBox.expand(child: child),
+      ),
     ),
   );
 }
 
-  Widget _buildScoreHudPanel({
-  required Widget child,
-  EdgeInsetsGeometry padding = const EdgeInsets.all(16),
-}) {
-  return Container(
-    width: double.infinity,
-    padding: padding,
-    decoration: BoxDecoration(
-      color: AppColors.backgroundDeep,
-      border: Border.all(
-        color: AppColors.borderBright,
-        width: 2,
-      ),
-      boxShadow: const [
-        BoxShadow(
-          color: AppColors.black,
-          offset: Offset(3, 3),
-        ),
-      ],
-    ),
-    child: child,
-  );
-}
+/// An indeterminate scanner effect, never a fabricated percentage.
+class _ScanEffect extends CustomPainter {
+  const _ScanEffect(this.phase);
+  final double phase;
 
-  Widget _buildScoreDottedDivider() {
-  return SizedBox(
-    height: 6,
-    child: Row(
-      children: List.generate(
-        35,
-        (index) {
-          return Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: Container(
-                height: 3,
-                color: index % 4 == 0
-                    ? AppColors.borderBright
-                    : AppColors.border,
-              ),
-            ),
-          );
-        },
-      ),
-    ),
-  );
-}
-
-  Widget _buildScoreValue(AnalysisResponse result) {
-  final score = result.healthScore;
-
-  if (score == null) {
-    return Text(
-      'N/A',
-      style: AppTypography.arcade(
-        fontSize: 20,
-        color: AppColors.textSecondary,
-      ),
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    if (w < 16 || h < 16) return;
+    final lime = ScannerConsole.lime;
+    final orbit = Rect.fromCenter(
+      center: Offset(w / 2, h / 2),
+      width: w * .88,
+      height: h * .48,
     );
-  }
-
-  final scoreColor = _scoreColor(score);
-
-  return Row(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.baseline,
-    textBaseline: TextBaseline.alphabetic,
-    children: [
-      Text(
-        '$score',
-        style: AppTypography.arcade(
-          fontSize: 38,
-          color: scoreColor,
-        ),
-      ),
-      const SizedBox(width: 7),
-      Text(
-        '/100',
-        style: AppTypography.arcade(
-          fontSize: 14,
-          color: scoreColor,
-        ),
-      ),
-    ],
-  );
-}
-
-  Color _scoreColor(int? score) {
-    if (score == null) return AppColors.textSecondary;
-
-    if (score >= 75) return AppColors.neonGreen;
-    if (score >= 60) return AppColors.yellow;
-    if (score >= 40) return AppColors.orange;
-
-    return AppColors.red;
-  }
-
-  Widget _buildResultSection(
-    String title,
-    String content,
-    Color accent,
-  ) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 14),
-      child: ArcadePanel(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: AppTypography.arcade(
-                fontSize: 10,
-                color: accent,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              content,
-              style: AppTypography.body,
-            ),
-          ],
-        ),
-      ),
+    canvas.drawOval(
+      orbit,
+      Paint()
+        ..color = lime.withValues(alpha: .18)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 7,
     );
-  }
-
-  Widget _buildListSection(
-    String title,
-    List<String> items,
-    Color accent,
-  ) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 14),
-      child: ArcadePanel(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: AppTypography.arcade(
-                fontSize: 10,
-                color: accent,
-              ),
-            ),
-            const SizedBox(height: 12),
-            ...items.map(
-              (item) => Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '>',
-                      style: AppTypography.arcade(
-                        fontSize: 10,
-                        color: accent,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        item,
-                        style: AppTypography.body,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+    canvas.drawArc(
+      orbit, phase * 6.2831853, 3.5, false,
+      Paint()
+        ..color = lime.withValues(alpha: .72)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2,
     );
-  }
-
-  Widget _buildIngredientsSection(List<String> ingredients) {
-  final midpoint = (ingredients.length / 2).ceil();
-
-  final leftColumn = ingredients.sublist(0, midpoint);
-  final rightColumn = ingredients.sublist(midpoint);
-
-  Widget buildColumn(List<String> items) {
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: items.map(
-          (item) {
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '>',
-                    style: AppTypography.arcade(
-                      fontSize: 9,
-                      color: AppColors.cyan,
-                    ),
-                  ),
-                  const SizedBox(width: 7),
-                  Expanded(
-                    child: Text(
-                      item,
-                      style: AppTypography.body,
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        ).toList(),
-      ),
+    final beamY = h * (.14 + .72 * phase);
+    canvas.drawRect(
+      Rect.fromLTWH(4, beamY - 5, w - 8, 10),
+      Paint()..color = lime.withValues(alpha: .12),
     );
+    canvas.drawLine(Offset(4, beamY), Offset(w - 4, beamY),
+      Paint()..color = lime..strokeWidth = 3);
+    final corner = (size.shortestSide * .10).clamp(8.0, 26.0).toDouble();
+    final brackets = Paint()..color = lime..strokeWidth = 5..style = PaintingStyle.stroke;
+    for (final x in [9.0, w - 9]) {
+      for (final y in [9.0, h - 9]) {
+        final dx = x < w / 2 ? corner : -corner;
+        final dy = y < h / 2 ? corner : -corner;
+        canvas.drawPath(Path()..moveTo(x + dx, y)..lineTo(x, y)..lineTo(x, y + dy), brackets);
+      }
+    }
   }
 
-  return Padding(
-    padding: const EdgeInsets.only(top: 14),
-    child: ArcadePanel(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'INGREDIENTS',
-            style: AppTypography.arcade(
-              fontSize: 10,
-              color: AppColors.cyan,
-            ),
-          ),
-          const SizedBox(height: 14),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              buildColumn(leftColumn),
-              const SizedBox(width: 12),
-              buildColumn(rightColumn),
-            ],
-          ),
-        ],
-      ),
-    ),
-  );
-}
+  @override
+  bool shouldRepaint(covariant _ScanEffect oldDelegate) => oldDelegate.phase != phase;
 }
