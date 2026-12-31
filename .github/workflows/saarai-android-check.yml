@@ -2,7 +2,9 @@ name: SaarAI Android verification
 
 on:
   push:
-    branches: [saarai-bottom-picker]
+    branches: [saarai-bottom-picker, saarai-fullscreen-console]
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
