@@ -35,9 +35,9 @@ class ScannerConsole extends StatelessWidget {
                 0.0, bounds.maxHeight * .17,
               ).toDouble(),
               width: double.infinity,
-              child: const Semantics(
+              child: Semantics(
                 label: 'SAARAI',
-                child: ConsoleSprite(source: Rect.fromLTWH(0, 0, 188, 37)),
+                child: const ConsoleSprite(source: Rect.fromLTWH(0, 0, 188, 37)),
               ),
             ),
             Expanded(
