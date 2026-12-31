@@ -310,14 +310,14 @@ class _HomeScreenState extends State<HomeScreen> {
       Row(children: [
         const SizedBox(
           width: 35, height: 22,
-          child: ConsoleSprite(source: Rect.fromLTWH(77, 165, 40, 20)),
+          child: ConsoleSprite(source: Rect.fromLTWH(0, 159, 27, 13)),
         ),
         Expanded(
           child: Text(title, textAlign: TextAlign.center, style: pixel(11)),
         ),
         const SizedBox(
           width: 35, height: 22,
-          child: ConsoleSprite(source: Rect.fromLTWH(239, 164, 35, 20)),
+          child: ConsoleSprite(source: Rect.fromLTWH(0, 159, 27, 13)),
         ),
       ]),
       const SizedBox(height: 10),
@@ -328,7 +328,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _terrain() => const SizedBox(
     height: 36,
     width: double.infinity,
-    child: ConsoleSprite(source: Rect.fromLTWH(67, 415, 213, 38), fit: BoxFit.fill),
+    child: ConsoleSprite(source: Rect.fromLTWH(0, 120, 153, 36), fit: BoxFit.fill),
   );
 
   /// Keeps the decorative terrain at the display's foot on tall screens and
@@ -373,7 +373,7 @@ class _HomeScreenState extends State<HomeScreen> {
       if (_images.isEmpty)
         SizedBox(
           height: (bounds.maxHeight * .36).clamp(100.0, 300.0).toDouble(),
-          child: const ConsoleSprite(source: Rect.fromLTWH(89, 320, 171, 94)),
+          child: const ConsoleSprite(source: Rect.fromLTWH(0, 39, 131, 79)),
         )
       else ...[
         _imageTiles(),
@@ -649,24 +649,69 @@ class _ScanAnimationState extends State<_ScanAnimation> with SingleTickerProvide
     super.dispose();
   }
   @override
-  Widget build(BuildContext context) => PixelPanel(
-    border: ScannerConsole.lime,
-    child: ClipRect(
-      child: AnimatedBuilder(
-        animation: _controller,
+  Widget build(BuildContext context) => ClipRect(
+    child: AnimatedBuilder(
+      animation: _controller,
+      child: Padding(
+        padding: const EdgeInsets.all(28),
         child: Image.file(widget.image, fit: BoxFit.contain),
-        builder: (context, child) => Stack(
-          fit: StackFit.expand,
-          children: [
-            child!,
-            Align(
-              alignment: Alignment(0, _controller.value * 2 - 1),
-              child: Container(height: 3, color: ScannerConsole.lime,
-                margin: const EdgeInsets.symmetric(horizontal: 8)),
-            ),
-          ],
-        ),
+      ),
+      builder: (context, child) => CustomPaint(
+        foregroundPainter: _ScanEffect(_controller.value),
+        child: SizedBox.expand(child: child),
       ),
     ),
   );
+}
+
+/// An indeterminate scanner effect, never a fabricated percentage.
+class _ScanEffect extends CustomPainter {
+  const _ScanEffect(this.phase);
+  final double phase;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    if (w < 16 || h < 16) return;
+    final lime = ScannerConsole.lime;
+    final orbit = Rect.fromCenter(
+      center: Offset(w / 2, h / 2),
+      width: w * .88,
+      height: h * .48,
+    );
+    canvas.drawOval(
+      orbit,
+      Paint()
+        ..color = lime.withValues(alpha: .18)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 7,
+    );
+    canvas.drawArc(
+      orbit, phase * 6.2831853, 3.5, false,
+      Paint()
+        ..color = lime.withValues(alpha: .72)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2,
+    );
+    final beamY = h * (.14 + .72 * phase);
+    canvas.drawRect(
+      Rect.fromLTWH(4, beamY - 5, w - 8, 10),
+      Paint()..color = lime.withValues(alpha: .12),
+    );
+    canvas.drawLine(Offset(4, beamY), Offset(w - 4, beamY),
+      Paint()..color = lime..strokeWidth = 3);
+    final corner = (size.shortestSide * .10).clamp(8.0, 26.0).toDouble();
+    final brackets = Paint()..color = lime..strokeWidth = 5..style = PaintingStyle.stroke;
+    for (final x in [9.0, w - 9]) {
+      for (final y in [9.0, h - 9]) {
+        final dx = x < w / 2 ? corner : -corner;
+        final dy = y < h / 2 ? corner : -corner;
+        canvas.drawPath(Path()..moveTo(x + dx, y)..lineTo(x, y)..lineTo(x, y + dy), brackets);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ScanEffect oldDelegate) => oldDelegate.phase != phase;
 }

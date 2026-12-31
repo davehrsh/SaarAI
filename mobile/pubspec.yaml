@@ -65,7 +65,7 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/console/approved_console.png
+    - assets/console/approved_art.webp
     - assets/fonts/OFL.txt
 
   fonts:

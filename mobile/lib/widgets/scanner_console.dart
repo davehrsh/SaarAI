@@ -12,7 +12,7 @@ class ScannerConsole extends StatelessWidget {
 
   final Widget display;
   final Widget? action;
-  static const ink = Color(0xff041c28);
+  static const ink = Color(0xff001821);
   static const lime = Color(0xffd2ff0a);
   static const cyan = Color(0xff62d5e9);
   static const cream = Color(0xfff9ded0);
@@ -28,82 +28,55 @@ class ScannerConsole extends StatelessWidget {
       final unit = (bounds.maxWidth / 390).clamp(.7, 1.4).toDouble();
       return CustomPaint(
         painter: _ShellPainter(unit),
-        child: Padding(
-          padding: EdgeInsets.all(12 * unit),
-          child: Column(
-            children: [
-              SizedBox(
-                height: 56 * unit,
-                child: Row(
+        child: Column(
+          children: [
+            SizedBox(
+              height: (bounds.maxWidth * 37 / 188).clamp(
+                0.0, bounds.maxHeight * .17,
+              ).toDouble(),
+              width: double.infinity,
+              child: const Semantics(
+                label: 'SAARAI',
+                child: ConsoleSprite(source: Rect.fromLTWH(0, 0, 188, 37)),
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(12 * unit, 0, 12 * unit, 12 * unit),
+                child: Column(
                   children: [
-                    Expanded(child: _Vent(unit: unit)),
-                    SizedBox(width: 5 * unit),
-                    Flexible(
-                      flex: 3,
+                    Expanded(
                       child: PixelPanel(
-                        fill: ink,
-                        border: cream,
+                        fill: const Color(0xff050b17),
+                        border: purple,
+                        stroke: 5 * unit,
                         child: Padding(
-                          padding: EdgeInsets.symmetric(vertical: 10 * unit, horizontal: 8),
-                          child: Center(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text('SAARAI', style: arcade(23 * unit, lime)),
+                          padding: EdgeInsets.all(9 * unit),
+                          child: PixelPanel(
+                            fill: ink,
+                            border: cyan,
+                            stroke: 2 * unit,
+                            child: Padding(
+                              padding: EdgeInsets.all(3 * unit),
+                              child: display,
                             ),
                           ),
                         ),
                       ),
                     ),
-                    SizedBox(width: 5 * unit),
-                    Expanded(child: _Vent(unit: unit)),
+                    if (action != null) ...[
+                      SizedBox(height: 8 * unit),
+                      action!,
+                    ],
                   ],
                 ),
               ),
-              SizedBox(height: 4 * unit),
-              Expanded(
-                child: PixelPanel(
-                  fill: const Color(0xff050b17),
-                  border: purple,
-                  stroke: 5 * unit,
-                  child: Padding(
-                    padding: EdgeInsets.all(9 * unit),
-                    child: PixelPanel(
-                      fill: ink,
-                      border: const Color(0xff39798f),
-                      stroke: 2 * unit,
-                      child: Padding(
-                        padding: EdgeInsets.all(3 * unit),
-                        child: display,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              if (action != null) ...[
-                SizedBox(height: 8 * unit),
-                action!,
-              ],
-            ],
-          ),
+            ),
+          ],
         ),
       );
     });
   }
-}
-
-class _Vent extends StatelessWidget {
-  const _Vent({required this.unit});
-  final double unit;
-  @override
-  Widget build(BuildContext context) => Center(
-    child: Container(
-      height: 7 * unit,
-      color: const Color(0xff30243e),
-      child: Center(
-        child: Container(width: 20 * unit, height: 5 * unit, color: ScannerConsole.lime),
-      ),
-    ),
-  );
 }
 
 /// Stepped edges are drawn at the actual layout size, never stretched screenshots.
@@ -158,11 +131,6 @@ class _ShellPainter extends CustomPainter {
     layer(2, const Color(0xff856986));
     layer(5, ScannerConsole.cream);
     layer(8, ScannerConsole.pink);
-    for (final x in [size.width * .22, size.width * .78]) {
-      final light = Rect.fromCenter(center: Offset(x, 5 * unit), width: 36 * unit, height: 10 * unit);
-      canvas.drawPath(_pixelPath(light, 3 * unit), Paint()..color = const Color(0xff292332));
-      canvas.drawPath(_pixelPath(light.deflate(2 * unit), 2 * unit), Paint()..color = ScannerConsole.lime);
-    }
     for (final x in [4 * unit, size.width - 4 * unit]) {
       final light = Rect.fromCenter(center: Offset(x, size.height * .22), width: 8 * unit, height: 48 * unit);
       canvas.drawPath(_pixelPath(light, 3 * unit), Paint()..color = const Color(0xff292332));
@@ -270,9 +238,9 @@ class ConsoleSprite extends StatelessWidget {
           Positioned(
             left: -source.left,
             top: -source.top,
-            width: 979,
-            height: 600,
-            child: Image.asset('assets/console/approved_console.png',
+            width: 188,
+            height: 176,
+            child: Image.asset('assets/console/approved_art.webp',
               fit: BoxFit.fill, filterQuality: FilterQuality.none, excludeFromSemantics: true),
           ),
         ]),
